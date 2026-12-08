@@ -34,6 +34,28 @@ test('a miniatura de outro vídeo tem o botão Cortes, que manda sem abrir o ví
   await expect(mini).toContainText('Já está')
 })
 
+test('o olho ao lado do Cortes monitora o canal da miniatura; na página do canal, o botão fixo (E28)', async ({ page, apps }) => {
+  await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+  const olho = page.locator('homelab-monitorar button')
+  await page.locator('#mini img').hover({ position: { x: 150, y: 80 } })
+  await expect(olho).toBeVisible()
+  await olho.click()
+  await expect(olho).toContainText('Monitorando')
+  expect(page.url()).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+  // a miniatura de teste não tem o link do canal: vai o vídeo (o Cortes acha o canal por ele)
+  expect(apps.recebidos.find((r) => r.caminho === '/api/pesquisa/monitorados').corpo).toEqual({ canal: 'https://www.youtube.com/watch?v=bbbbbbbbbbb', nome: '' })
+  await expect(page.locator('homelab-canal')).toHaveCount(0)
+
+  await page.goto('https://www.youtube.com/@PiorQueEVerdade/videos')
+  const fixo = page.locator('homelab-canal button')
+  await expect(fixo).toHaveText('Monitorar este canal')
+  await fixo.click()
+  await expect(fixo).toContainText('Monitorando')
+  expect(apps.recebidos.filter((r) => r.caminho === '/api/pesquisa/monitorados').at(-1).corpo.canal).toBe('https://www.youtube.com/@PiorQueEVerdade')
+  await fixo.click()
+  await expect(fixo).toContainText('Já monitora')
+})
+
 test('o YouTube troca de página sem recarregar: o botão aparece e some com o vídeo', async ({ page }) => {
   await page.goto('https://www.youtube.com/')
   await page.waitForTimeout(1500)

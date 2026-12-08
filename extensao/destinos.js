@@ -195,10 +195,24 @@
     return /\.pdf$/i.test(nome) ? nome : `${nome}.pdf`
   }
 
+  // O canal de um link do YouTube (botão "Monitorar canal", E28; doc 65 do Cortes): o endereço do @ ou do /channel/UC…; null se o
+  // link não é de canal. Aceita caminho relativo (/@canal/videos), como os links das miniaturas.
+  function canalDoYouTube(endereco) {
+    let u
+    try {
+      u = new URL(endereco, 'https://www.youtube.com')
+    } catch {
+      return null
+    }
+    if (!/(^|\.)youtube\.com$/.test(u.hostname)) return null
+    const m = u.pathname.match(/^\/(@[^/?#]+|channel\/UC[\w-]+)/)
+    return m ? `https://www.youtube.com/${m[1]}` : null
+  }
+
   // acrescentar põe o envio no topo do histórico, sem passar do máximo.
   function acrescentar(historico, envio) {
     return [envio, ...historico].slice(0, HISTORICO_MAXIMO)
   }
 
-  globalThis.Destinos = { ENDERECOS_PADRAO, APPS, CURSOS, HISTORICO_MAXIMO, cursoDaPagina, videoDoYouTube, ehPdf, nomeDoPdf, destinoDaPagina, acoesDaPagina, baralhoPadrao, pedidoPara, resultadoDaResposta, acrescentar }
+  globalThis.Destinos = { ENDERECOS_PADRAO, APPS, CURSOS, HISTORICO_MAXIMO, cursoDaPagina, videoDoYouTube, canalDoYouTube, ehPdf, nomeDoPdf, destinoDaPagina, acoesDaPagina, baralhoPadrao, pedidoPara, resultadoDaResposta, acrescentar }
 })()

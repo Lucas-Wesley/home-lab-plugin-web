@@ -152,3 +152,12 @@ test('o Cortes recebe o vídeo e abre a tela dele (E26)', () => {
   assert.equal(D.resultadoDaResposta('cortes', cortes, 400, { erro: 'Não achei um link do YouTube.' }).mensagem, 'Não achei um link do YouTube.')
   assert.equal(D.ENDERECOS_PADRAO.cortes, 'https://cortes.internal')
 })
+
+test('acha o canal do YouTube para o botão "Monitorar canal" (E28)', () => {
+  assert.equal(D.canalDoYouTube('https://www.youtube.com/@PiorQueEVerdade/videos'), 'https://www.youtube.com/@PiorQueEVerdade')
+  assert.equal(D.canalDoYouTube('/@canal'), 'https://www.youtube.com/@canal')
+  assert.equal(D.canalDoYouTube('https://m.youtube.com/channel/UCabcdefghijklmnopqrstuv/featured'), 'https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv')
+  assert.equal(D.canalDoYouTube('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), null)
+  assert.equal(D.canalDoYouTube('https://www.youtube.com/'), null)
+  assert.equal(D.canalDoYouTube('https://exemplo.com/@alguem'), null)
+})

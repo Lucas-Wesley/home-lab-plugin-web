@@ -60,6 +60,12 @@ function appsFalsos() {
         vistos.add('cortes:' + dados.url)
         return responder(201, { id: 9 })
       }
+      // A Pesquisa do Cortes (E28): monitorar um canal; o mesmo canal de novo volta "já monitorava".
+      if (req.method === 'POST' && req.url === '/api/pesquisa/monitorados') {
+        const ja = vistos.has('monitorar:' + dados.canal)
+        vistos.add('monitorar:' + dados.canal)
+        return responder(200, { canal_id: 'UCteste', nome: 'Canal Teste', ja_monitorava: ja })
+      }
       // Os cursos da Trilha (T50): a estimativa e a fila de downloads.
       if (req.method === 'POST' && req.url === '/api/cursos/estimar') return responder(200, { qualidade: '720p', duracao: 7254, tamanho_estimado: 400 * 2 ** 20, livre: 50 * 2 ** 30, cifrado: false })
       if (req.method === 'POST' && req.url === '/api/cursos/aulas') {

@@ -77,6 +77,23 @@ async function enviar({ app, url, titulo, pdf, nome }) {
   return resultado
 }
 
+// "Monitorar canal" (E28; doc 65 do Cortes): o canal passa a ser acompanhado na Pesquisa do Cortes, com aviso quando um vídeo
+// dele estoura. Vai o link do canal (@ ou /channel/) ou, sem ele, o do vídeo (o Cortes acha o canal pelo vídeo).
+async function monitorarCanal({ canal, nome }) {
+  const a = await ajustes()
+  try {
+    const { status, dados } = await chamar(a.enderecos.cortes, '/api/pesquisa/monitorados', { metodo: 'POST', corpo: { canal, nome: nome || '' } })
+    if (status === 200) {
+      return dados.ja_monitorava
+        ? { estado: 'repetido', mensagem: `${dados.nome || 'O canal'} já era monitorado` }
+        : { estado: 'feito', mensagem: `Monitorando ${dados.nome || 'o canal'} no Cortes` }
+    }
+    return { estado: 'erro', mensagem: dados?.erro || `O Cortes respondeu ${status}` }
+  } catch {
+    return { estado: 'erro', mensagem: 'Sem conexão com o Cortes: só funciona na rede de casa.' }
+  }
+}
+
 async function guardarNoHistorico({ app, url, titulo, resultado }) {
   const { historico = [] } = await chrome.storage.local.get('historico')
   await chrome.storage.local.set({
@@ -683,6 +700,10 @@ chrome.runtime.onMessage.addListener((mensagem, _remetente, responder) => {
   }
   if (mensagem?.tipo === 'enviar') {
     enviar(mensagem).then(responder)
+    return true
+  }
+  if (mensagem?.tipo === 'monitorarCanal') {
+    monitorarCanal(mensagem).then(responder)
     return true
   }
   if (mensagem?.tipo === 'baralhos') {
